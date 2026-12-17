@@ -589,10 +589,12 @@ BOTD.UI = (() => {
       : Math.max(0, g.waves.index + 1) + '/' + g.level.waves.length);
     setText('hud-lives', '❤'.repeat(Math.max(0, g.lives)) + '♡'.repeat(Math.max(0, C.LIVES - g.lives)));
     setText('hud-brains', String(g.brains));
+    // La cifra siempre es la real; la animación «pop» solo salta cuando se ganan 50 puntos o más de golpe
+    // (antes la cifra también esperaba a esos 50 y podía ir hasta 49 puntos por detrás).
+    setText('hud-score', String(g.score));
     if (last.scoreN == null || g.score < last.scoreN || g.score - last.scoreN >= 50) {
       if (last.scoreN != null && g.score > last.scoreN) pop($('hud-score'));
       last.scoreN = g.score;
-      setText('hud-score', String(g.score));
     }
     if (last.next !== g.next) { last.next = g.next; BOTD.Render.drawPreview($('next'), g.next, BOTD.Game.typeOf(g, g.next)); }
     const key = g.brains + '|' + g.nextBought + '|' + g.over + '|' + [...g.shopLocked].join(',');
