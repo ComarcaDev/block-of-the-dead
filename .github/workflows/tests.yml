@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   pruebas:
     name: Pruebas automáticas
@@ -16,18 +20,23 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Descargar el código
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Preparar Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 20
+          node-version: 24
 
       - name: Instalar Playwright y Chromium
         run: |
           npm init -y > /dev/null
-          npm install --no-save --no-audit --no-fund playwright@1.48.2
+          npm install --no-save --no-audit --no-fund playwright@1.66.0
           npx playwright install --with-deps chromium
 
       - name: Ejecutar las pruebas (tests.html)
         run: node ci/run-tests.mjs
+
+      - name: Probar el service worker (precache, red lenta y sin conexión)
+        run: node ci/run-sw-test.mjs
