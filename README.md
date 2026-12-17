@@ -36,6 +36,7 @@ En GitHub, las pruebas se ejecutan solas en cada subida (GitHub Actions, `.githu
 npm install --no-save playwright
 npx playwright install chromium
 node ci/run-tests.mjs
+node ci/run-sw-test.mjs   # service worker: sin conexión y con la red lenta
 ```
 
 ## Guardar pieza, dificultad y reto diario
