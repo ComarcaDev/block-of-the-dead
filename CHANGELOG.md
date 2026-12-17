@@ -2,6 +2,17 @@
 
 Todas las versiones de **Block of the Dead**. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones usan [SemVer](https://semver.org/lang/es/).
 
+## [1.5.1] - 2026-12-17
+
+### Corregido
+- **El marcador muestra siempre la puntuación real**: antes solo cambiaba al subir 50 puntos o más y podía ir hasta 49 por detrás. La animación sigue saltando solo con 50 o más de golpe.
+- **Con una conexión mala el juego ya no se queda esperando**: si la red no contesta en 3,5 segundos, abre con la copia guardada (y guarda la nueva cuando llega).
+- **La caché de una versión nueva ya no guarda archivos de la anterior**: la instalación los pide sin pasar por la caché del navegador.
+
+### Mantenimiento
+- Prueba nueva del service worker en Chromium: guarda todo para jugar sin conexión, abre con la red colgada y abre sin conexión.
+- GitHub Actions con Node 24, `actions/checkout` y `actions/setup-node` v7 (fijadas por SHA) y Playwright 1.66.
+
 ## [1.5.0] - 2026-11-19
 
 ### Añadido
@@ -132,6 +143,7 @@ Todas las versiones de **Block of the Dead**. El formato sigue [Keep a Changelog
 - **Presentación**: estilo cartoon con dibujos SVG originales, sonido y música con Web Audio, controles táctiles y pantalla completa.
 - **Pruebas automáticas** en `tests.html`.
 
+[1.5.1]: https://github.com/ComarcaDev/block-of-the-dead/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/ComarcaDev/block-of-the-dead/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/ComarcaDev/block-of-the-dead/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/ComarcaDev/block-of-the-dead/compare/v1.2.0...v1.3.0

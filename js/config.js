@@ -118,7 +118,7 @@ BOTD.CONFIG = {
 };
 
 // Versión del juego (se muestra en el menú y se usa en las copias exportadas)
-BOTD.VERSION = '1.5.0';
+BOTD.VERSION = '1.5.1';
 
 // Estado de calidad en tiempo de ejecución (lo cambia main.js si el equipo va lento o según los ajustes)
 BOTD.Quality = { low: false };
