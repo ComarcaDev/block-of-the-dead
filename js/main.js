@@ -581,10 +581,10 @@
   const fpsEl = document.createElement('div');
   fpsEl.className = 'fps-meter';
   document.body.appendChild(fpsEl);
-  let fpsTimer = 0;
+  let fpsTimer = 0, fpsShown = null;
   function showFps(dt) {
-    const on = DEBUG || S.data.settings.showFps;
-    fpsEl.style.display = on ? '' : 'none';
+    const on = !!(DEBUG || S.data.settings.showFps);
+    if (on !== fpsShown) { fpsShown = on; fpsEl.style.display = on ? '' : 'none'; }   // solo al cambiar
     if (!on) return;
     fpsTimer += dt;
     if (fpsTimer < 0.5) return;

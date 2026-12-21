@@ -4,6 +4,7 @@ window.BOTD = window.BOTD || {};
 
 BOTD.Projectiles = (() => {
   const C = BOTD.CONFIG;
+  const alive = p => !p.dead;
 
   function update(g, dt) {
     for (const p of g.projectiles) {
@@ -22,7 +23,7 @@ BOTD.Projectiles = (() => {
       }
       if (p.x > C.COLS + 1) p.dead = true;
     }
-    g.projectiles = g.projectiles.filter(p => !p.dead);
+    BOTD.Game.compact(g.projectiles, alive);   // en el sitio: sin crear un array nuevo en cada paso
   }
 
   return { update };

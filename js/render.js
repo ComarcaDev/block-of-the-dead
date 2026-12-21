@@ -62,6 +62,8 @@ BOTD.Render = (() => {
       water: ['#2a6fa8', '#26669c'], deck: '#b8ad94', deckLine: '#857a62'
     }
   };
+  const zOrder = [];                              // zombies ordenados por carril para dibujarlos
+  const byLane = (a, b) => a.lane - b.lane;
   const POOL_ROWS = new Set(C.POOL.rows.map(r => r + C.HIDDEN_ROWS));   // filas de la rejilla que son agua
 
   /* ---------- Utilidades ---------- */
@@ -985,7 +987,12 @@ BOTD.Render = (() => {
       drawRig(c, { type: k.type, anim: k.anim, biting: false, jump: 0, flash: 0, biteT: 0 },
         OX + k.x * CELL, (k.lane + 1) * CELL - 3, { noHead: true, fall: (1 - a) * 1.4, alpha: a, still: true, noShadow: true });
     }
-    g.zombies.slice().sort((a, b) => a.lane - b.lane).forEach(z => drawZombie(c, z));
+    // De arriba a abajo, sin crear un array ni una función nuevos en cada fotograma (sort es estable)
+    zOrder.length = 0;   // por si un error dejó el fotograma anterior a medias
+    for (const z of g.zombies) zOrder.push(z);
+    zOrder.sort(byLane);
+    for (const z of zOrder) drawZombie(c, z);
+    zOrder.length = 0;
     for (const d of g.debris) {
       const P = ZPARTS[d.type];
       c.save();
