@@ -200,6 +200,7 @@ js/precache.js    archivos que se guardan para jugar sin conexión
 sw.js             service worker (jugar sin conexión)
 manifest.webmanifest  datos de la app instalable
 assets/icons/     icono de la app (SVG y PNG)
+assets/fonts/     fuentes Fredoka y Lilita One (WOFF2, licencia OFL)
 js/storage.js     guardado del progreso (localStorage)
 js/main.js        arranque y bucle principal
 ```
@@ -237,3 +238,5 @@ Para jugar en pantalla completa, pulsa la tecla F o el botón ⛶.
 ## Licencia
 
 Código y gráficos bajo licencia MIT; consulta el archivo `LICENSE`. Todos los dibujos son originales y se crearon para este juego.
+
+Las fuentes [Fredoka](https://github.com/hafontia/Fredoka-One) y Lilita One (de Juan Montoreano) se incluyen en `assets/fonts/` bajo la licencia SIL Open Font License 1.1 (`assets/fonts/OFL-*.txt`); no forman parte de la licencia MIT.

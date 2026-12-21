@@ -1,7 +1,8 @@
 // Prueba el service worker (sw.js) en Chromium (Playwright) con un servidor local que puede volverse lento:
 // 1) la primera visita guarda en caché todo BOTD_PRECACHE;
 // 2) con la red colgada ("lie-fi"), la página abre desde la caché en pocos segundos, sin esperar a la red;
-// 3) sin conexión, la página abre desde la caché.
+// 3) sin conexión, la página abre desde la caché;
+// 4) las fuentes se cargan del propio sitio y la página no pide nada a otros dominios.
 // Uso (en GitHub Actions o en local con Playwright instalado):  node ci/run-sw-test.mjs
 import { chromium } from 'playwright';
 import http from 'node:http';
@@ -10,7 +11,8 @@ import path from 'node:path';
 
 const ROOT = path.resolve('.');
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css',
-  '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.json': 'application/json' };
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.json': 'application/json',
+  '.woff2': 'font/woff2' };
 let lento = false;
 
 const server = http.createServer((req, res) => {
@@ -33,8 +35,16 @@ const comprobar = (ok, nombre) => { console.log(`${ok ? 'OK  ' : 'FALLO'} ${nomb
 const browser = await chromium.launch();
 const context = await browser.newContext({ serviceWorkers: 'allow' });
 const page = await context.newPage();
+const externas = [];
+context.on('request', r => { if (!r.url().startsWith(base) && !r.url().startsWith('data:') && !r.url().startsWith('blob:')) externas.push(r.url()); });
 try {
   await page.goto(base);
+  const fuentes = await page.evaluate(async () => {
+    const out = {};
+    for (const f of ['"Lilita One"', '"Fredoka"']) out[f] = (await document.fonts.load('24px ' + f, 'Zombi')).length;
+    return out;
+  });
+  comprobar(Object.values(fuentes).every(n => n > 0), `las fuentes propias se cargan (${JSON.stringify(fuentes)})`);
   await page.evaluate(() => navigator.serviceWorker.ready);
   // Espera a que el service worker controle la página (clients.claim)
   await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 20000 });
@@ -61,6 +71,7 @@ try {
   await page.reload({ waitUntil: 'domcontentloaded', timeout: 15000 }).catch(e => fallos.push('recarga sin conexión: ' + e.message));
   comprobar((await page.title().catch(() => '')) === 'Block of the Dead', 'sin conexión abre desde la caché');
   await context.setOffline(false);
+  comprobar(externas.length === 0, `sin peticiones a otros dominios${externas.length ? ' (' + externas.join(', ') + ')' : ''}`);
 } catch (e) {
   fallos.push(e.message);
   console.error(e);

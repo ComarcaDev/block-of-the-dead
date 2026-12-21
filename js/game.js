@@ -16,6 +16,24 @@ BOTD.Game = (() => {
 
   const ALL_DEFENSES = ['wall', 'bunker', 'shooter', 'mine', 'slime', 'ice', 'cactus', 'sunflower'];
 
+  /* Quita de `arr` (en el sitio, sin crear otro array) los elementos para los que `keep` da false.
+     Se usa en cada paso de la partida (60 por segundo): con filter() se creaban unos 10 arrays nuevos
+     por paso. Mantiene el orden. No llamarla mientras otro bucle recorre ese mismo array. */
+  function compact(arr, keep) {
+    let n = 0;
+    for (let i = 0; i < arr.length; i++) {
+      const v = arr[i];
+      if (keep(v)) arr[n++] = v;
+    }
+    arr.length = n;
+    return arr;
+  }
+  // Condiciones de compact() definidas una sola vez (no se crea una función nueva en cada paso)
+  const hasLife = p => p.life > 0;
+  const hasTime = p => p.t > 0;
+  const notDead = o => !o.dead;
+  const rollerOnField = r => r.x < C.COLS + 1.5;
+
   /* opts (todas opcionales):
      - defenses: defensas desbloqueadas (las demás piezas caen como tierra)
      - loadout: defensa elegida para cada pieza { I: 'wall', T: 'ice', ... }
@@ -395,7 +413,7 @@ BOTD.Game = (() => {
         addText(g, BOTD.t('spare_roller'), 1.4, r.lane + 0.3, '#ffe23f', 1.6);
       }
     }
-    g.rolling = g.rolling.filter(r => r.x < C.COLS + 1.5);
+    compact(g.rolling, rollerOnField);
   }
 
   /* ---------- Vidas y final ---------- */
@@ -523,21 +541,21 @@ BOTD.Game = (() => {
       p.y += p.vy * dt;
       p.vy += 9 * dt;
     }
-    g.particles = g.particles.filter(p => p.life > 0);
+    compact(g.particles, hasLife);
     for (const t of g.texts) { t.life -= dt; t.y -= 0.8 * dt; }
-    g.texts = g.texts.filter(t => t.life > 0);
+    compact(g.texts, hasLife);
     for (const f of g.flashRows) f.t -= dt;
-    g.flashRows = g.flashRows.filter(f => f.t > 0);
+    compact(g.flashRows, hasTime);
     for (const p of g.puffs) { p.t -= dt; p.x += p.vx * dt; p.y += p.vy * dt; }
-    g.puffs = g.puffs.filter(p => p.t > 0);
+    compact(g.puffs, hasTime);
     for (const w of g.words) w.t -= dt;
-    g.words = g.words.filter(w => w.t > 0);
+    compact(g.words, hasTime);
     for (const c of g.corpses) c.t -= dt;
-    g.corpses = g.corpses.filter(c => c.t > 0);
+    compact(g.corpses, hasTime);
     for (const d of g.debris) {
       d.t -= dt; d.x += d.vx * dt; d.y += d.vy * dt; d.vy += 14 * dt; d.rot += d.vr * dt;
     }
-    g.debris = g.debris.filter(d => d.t > 0);
+    compact(g.debris, hasTime);
     capFx(g);
     if (g.banner) { g.banner.t -= dt; if (g.banner.t <= 0) g.banner = null; }
     g.shake = Math.max(0, g.shake - dt);
@@ -545,18 +563,17 @@ BOTD.Game = (() => {
   }
 
   // Recorta las listas de efectos para que nunca crezcan sin control
+  function cap(arr, max) {
+    if (arr && arr.length > max) arr.splice(0, arr.length - max);
+  }
   function capFx(g) {
     const L = C.FX_LIMITS;
-    const cap = (key, max) => {
-      const arr = g[key];
-      if (arr && arr.length > max) arr.splice(0, arr.length - max);
-    };
-    cap('particles', L.particles);
-    cap('puffs', L.puffs);
-    cap('words', L.words);
-    cap('texts', L.texts);
-    cap('debris', L.debris);
-    cap('corpses', L.corpses);
+    cap(g.particles, L.particles);
+    cap(g.puffs, L.puffs);
+    cap(g.words, L.words);
+    cap(g.texts, L.texts);
+    cap(g.debris, L.debris);
+    cap(g.corpses, L.corpses);
   }
 
   /* ---------- Bucle ---------- */
@@ -568,7 +585,7 @@ BOTD.Game = (() => {
       BOTD.Zombies.update(g, dt);
       updateRollers(g, dt);
       BOTD.Projectiles.update(g, dt);
-      g.zombies = g.zombies.filter(z => !z.dead);
+      compact(g.zombies, notDead);
       if (!g.over) BOTD.Levels.updateWaves(g, dt);
     } else if (!g.endFired) {
       g.endTimer -= dt;
@@ -583,6 +600,6 @@ BOTD.Game = (() => {
   return {
     COLORS, create, update, move, rotate, hardDrop, ghostY, buy, canAfford,
     loseLife, win, burst, addText, setBanner, boom, puff, word, zombieDied,
-    typeOf, triggerRoller, rollerIncoming, ALL_DEFENSES, ROLLER, addBrains, hold, splash, emit
+    typeOf, triggerRoller, rollerIncoming, ALL_DEFENSES, ROLLER, addBrains, hold, splash, emit, compact
   };
 })();

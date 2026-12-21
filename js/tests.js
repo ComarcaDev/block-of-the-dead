@@ -923,6 +923,8 @@
       'levels', 'progress', 'game', 'render', 'input', 'ui', 'tutorial', 'pwa', 'main'];
     const missingJs = js.filter(n => !list.includes('js/' + n + '.js'));
     assert(!missingJs.length, 'Faltan scripts: ' + missingJs.join(', '));
+    // Las fuentes propias, para que el texto se vea igual sin conexión
+    assert(list.includes('assets/fonts/fredoka-latin.woff2') && list.includes('assets/fonts/lilita-one-latin.woff2'), 'Faltan las fuentes');
     assert(list.every(p => typeof p === 'string' && !p.startsWith('/') && !p.includes('..')), 'Rutas relativas y seguras');
     assert(new Set(list).size === list.length, 'Sin duplicados');
   });
@@ -1083,6 +1085,32 @@
     assert(R2.LW >= (C.BUILD_COLS + 2) * C.CELL, 'Nunca tapa la zona de construcción: ' + R2.LW);
     R2.setCrop(0);
     assert(R2.LW === full, 'Vuelve al ancho completo');
+  });
+
+  /* ---------- v1.5.2: rendimiento ---------- */
+  test('Rendimiento: compact() quita en el sitio y mantiene el orden', () => {
+    const arr = [1, 2, 3, 4, 5, 6];
+    const out = BOTD.Game.compact(arr, n => n % 2 === 0);
+    assert(out === arr, 'Mismo array (no crea otro)');
+    assert(arr.join(',') === '2,4,6', 'Orden y contenido: ' + arr.join(','));
+    assert(BOTD.Game.compact([], () => true).length === 0, 'Vacío');
+    assert(BOTD.Game.compact([1, 2], () => false).length === 0, 'Ninguno se queda');
+  });
+
+  test('Rendimiento: la partida limpia zombies, guisantes y efectos sin crear arrays nuevos', () => {
+    const g = newGame();
+    const zs = g.zombies, ps = g.projectiles, fx = g.particles;
+    const vivo = addZombie(g, 'basic', H - 1, 14);
+    const muerto = addZombie(g, 'basic', H - 2, 14);
+    muerto.dead = true;
+    g.projectiles.push({ x: C.COLS + 5, lane: H - 3, speed: 1, dmg: 1 });   // ya fuera del campo
+    BOTD.Game.burst(g, 5, H - 1, '#fff', 4, 2);
+    for (const p of g.particles) p.life = 0.01;
+    step(g, 0.1);
+    assert(g.zombies === zs && g.projectiles === ps && g.particles === fx, 'Mismos arrays');
+    assert(g.zombies.length === 1 && g.zombies[0] === vivo, 'Solo queda el zombie vivo');
+    assert(g.projectiles.length === 0, 'Guisante fuera del campo eliminado');
+    assert(g.particles.length === 0, 'Partículas caducadas eliminadas');
   });
 
   /* ---------- Ejecutar ---------- */

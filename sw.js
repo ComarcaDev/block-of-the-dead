@@ -5,7 +5,6 @@
 importScripts('js/config.js', 'js/precache.js');
 
 const CACHE = 'botd-' + self.BOTD.VERSION;
-const FONT_HOSTS = /(^|\.)fonts\.(googleapis|gstatic)\.com$/;
 const NET_TIMEOUT_MS = 3500;
 
 self.addEventListener('install', e => {
@@ -36,14 +35,13 @@ function fromCache(req) {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
-  const url = new URL(req.url);
-  const sameOrigin = url.origin === self.location.origin;
-  if (!sameOrigin && !FONT_HOSTS.test(url.hostname)) return;
+  // Solo los archivos del propio juego (las fuentes también son propias desde la 1.5.2)
+  if (new URL(req.url).origin !== self.location.origin) return;
 
   // La copia nueva se guarda aunque la respuesta ya haya salido de la caché por el tiempo límite
   let saved = Promise.resolve();
   const network = fetch(req).then(res => {
-    if (res && (res.ok || res.type === 'opaque')) {
+    if (res && res.ok) {
       const copy = res.clone();
       saved = caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
     }

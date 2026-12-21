@@ -2,6 +2,22 @@
 
 Todas las versiones de **Block of the Dead**. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones usan [SemVer](https://semver.org/lang/es/).
 
+## [1.5.2] - 2026-12-21
+
+### Cambiado
+- **Las fuentes se sirven desde el propio juego** y no desde Google Fonts: el navegador ya no conecta con Google al abrir el juego y los textos se ven con su fuente también sin conexión desde la primera visita. Son los mismos archivos, así que el aspecto no cambia.
+
+### Corregido
+- **Menos trabajo por fotograma**: la partida limpia zombies, guisantes y efectos sin crear listas nuevas en cada paso, y los zombies se ordenan para dibujarlos sin copiar la lista. Menos tirones por el recolector de basura en equipos modestos.
+- **Importar un archivo de guardado**: un archivo de más de 1 MB o que no se puede leer muestra el aviso de archivo no válido (antes uno enorme podía bloquear la página y un error de lectura no avisaba).
+- **Música**: si el equipo se atasca un momento, la música sigue desde ahí en lugar de tocar de golpe las notas atrasadas.
+
+### Accesibilidad
+- Los lectores de pantalla anuncian qué opción está elegida en los grupos de botones de Ajustes, la dificultad y las pestañas del almanaque (`aria-pressed`).
+
+### Mantenimiento
+- El service worker solo guarda archivos del propio sitio. Su prueba comprueba además que las fuentes se cargan y que la página no pide nada a otros dominios.
+
 ## [1.5.1] - 2026-12-17
 
 ### Corregido
@@ -143,6 +159,7 @@ Todas las versiones de **Block of the Dead**. El formato sigue [Keep a Changelog
 - **Presentación**: estilo cartoon con dibujos SVG originales, sonido y música con Web Audio, controles táctiles y pantalla completa.
 - **Pruebas automáticas** en `tests.html`.
 
+[1.5.2]: https://github.com/ComarcaDev/block-of-the-dead/compare/v1.5.1...v1.5.2
 [1.5.1]: https://github.com/ComarcaDev/block-of-the-dead/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/ComarcaDev/block-of-the-dead/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/ComarcaDev/block-of-the-dead/compare/v1.3.0...v1.4.0

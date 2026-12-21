@@ -37,11 +37,21 @@ BOTD.UI = (() => {
     $('import-file').addEventListener('change', e => {
       const f = e.target.files && e.target.files[0];
       if (!f) return;
+      e.target.value = '';
+      // Un código de guardado ocupa unos pocos KB: un archivo enorme no se lee (bloquearía la página)
+      // y, como uno que no se puede leer, muestra el aviso de archivo no válido.
+      if (f.size > 1024 * 1024) { fire('import-text', ''); return; }
       const r = new FileReader();
       r.onload = () => fire('import-text', String(r.result || ''));
+      r.onerror = () => fire('import-text', '');
       r.readAsText(f);
-      e.target.value = '';
     });
+  }
+
+  // Opción elegida en un grupo de botones: se ve (clase) y lo anuncian los lectores de pantalla (aria-pressed)
+  function markSelected(b, on) {
+    b.classList.toggle('selected', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
   }
 
   function updateSettings(s) {
@@ -53,7 +63,7 @@ BOTD.UI = (() => {
     });
     document.querySelectorAll('input[type=checkbox][data-setting]').forEach(el => { el.checked = !!s[el.dataset.setting]; });
     document.querySelectorAll('.seg[data-setting]').forEach(seg => {
-      seg.querySelectorAll('button').forEach(b => b.classList.toggle('selected', s[seg.dataset.setting] === b.dataset.value));
+      seg.querySelectorAll('button').forEach(b => markSelected(b, s[seg.dataset.setting] === b.dataset.value));
     });
   }
 
@@ -168,7 +178,7 @@ BOTD.UI = (() => {
   }
 
   function markDiff() {
-    document.querySelectorAll('#diff-seg button').forEach(b => b.classList.toggle('selected', loadout && b.dataset.diff === loadout.difficulty));
+    document.querySelectorAll('#diff-seg button').forEach(b => markSelected(b, !!loadout && b.dataset.diff === loadout.difficulty));
   }
 
   // Se llama cuando las imágenes ya están cargadas
@@ -444,7 +454,7 @@ BOTD.UI = (() => {
 
   function buildAlmanac(data, tab) {
     if (tab) almTab = tab;
-    document.querySelectorAll('[data-cmd="alm-tab"]').forEach(b => b.classList.toggle('selected', b.dataset.arg === almTab));
+    document.querySelectorAll('[data-cmd="alm-tab"]').forEach(b => markSelected(b, b.dataset.arg === almTab));
     const isDef = almTab === 'def';
     const types = isDef ? ALM_DEF : ALM_ZOMB;
     const seenMap = isDef ? data.almanac.defenses : data.almanac.zombies;
