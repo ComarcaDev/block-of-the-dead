@@ -200,6 +200,7 @@ js/precache.js    archivos que se guardan para jugar sin conexión
 sw.js             service worker (jugar sin conexión)
 manifest.webmanifest  datos de la app instalable
 assets/icons/     icono de la app (SVG y PNG)
+assets/fonts/     fuentes Fredoka y Lilita One (WOFF2, licencia OFL)
 js/storage.js     guardado del progreso (localStorage)
 js/main.js        arranque y bucle principal
 ```
