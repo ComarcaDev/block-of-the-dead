@@ -166,6 +166,9 @@ BOTD.Audio = (() => {
   function setIntensity(v) { intensity = v ? 1 : 0; }
 
   function schedule() {
+    // Si el temporizador se retrasó (pestaña en segundo plano, equipo saturado), se sigue desde ahora
+    // en lugar de lanzar de golpe todas las notas atrasadas.
+    if (nextNoteTime < ctx.currentTime - 0.25) nextNoteTime = ctx.currentTime + 0.05;
     while (nextNoteTime < ctx.currentTime + 0.25) {
       if (pendingTrack && step % 16 === 0) {
         track = TRACKS[pendingTrack]; trackName = pendingTrack; pendingTrack = null;

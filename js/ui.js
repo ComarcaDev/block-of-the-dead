@@ -44,6 +44,12 @@ BOTD.UI = (() => {
     });
   }
 
+  // Opción elegida en un grupo de botones: se ve (clase) y lo anuncian los lectores de pantalla (aria-pressed)
+  function markSelected(b, on) {
+    b.classList.toggle('selected', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+
   function updateSettings(s) {
     document.querySelectorAll('input[type=range][data-setting]').forEach(el => {
       const pct = Math.round((s[el.dataset.setting] || 0) * 100);
@@ -53,7 +59,7 @@ BOTD.UI = (() => {
     });
     document.querySelectorAll('input[type=checkbox][data-setting]').forEach(el => { el.checked = !!s[el.dataset.setting]; });
     document.querySelectorAll('.seg[data-setting]').forEach(seg => {
-      seg.querySelectorAll('button').forEach(b => b.classList.toggle('selected', s[seg.dataset.setting] === b.dataset.value));
+      seg.querySelectorAll('button').forEach(b => markSelected(b, s[seg.dataset.setting] === b.dataset.value));
     });
   }
 
@@ -168,7 +174,7 @@ BOTD.UI = (() => {
   }
 
   function markDiff() {
-    document.querySelectorAll('#diff-seg button').forEach(b => b.classList.toggle('selected', loadout && b.dataset.diff === loadout.difficulty));
+    document.querySelectorAll('#diff-seg button').forEach(b => markSelected(b, !!loadout && b.dataset.diff === loadout.difficulty));
   }
 
   // Se llama cuando las imágenes ya están cargadas
@@ -444,7 +450,7 @@ BOTD.UI = (() => {
 
   function buildAlmanac(data, tab) {
     if (tab) almTab = tab;
-    document.querySelectorAll('[data-cmd="alm-tab"]').forEach(b => b.classList.toggle('selected', b.dataset.arg === almTab));
+    document.querySelectorAll('[data-cmd="alm-tab"]').forEach(b => markSelected(b, b.dataset.arg === almTab));
     const isDef = almTab === 'def';
     const types = isDef ? ALM_DEF : ALM_ZOMB;
     const seenMap = isDef ? data.almanac.defenses : data.almanac.zombies;
