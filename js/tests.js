@@ -923,6 +923,8 @@
       'levels', 'progress', 'game', 'render', 'input', 'ui', 'tutorial', 'pwa', 'main'];
     const missingJs = js.filter(n => !list.includes('js/' + n + '.js'));
     assert(!missingJs.length, 'Faltan scripts: ' + missingJs.join(', '));
+    // Las fuentes propias, para que el texto se vea igual sin conexión
+    assert(list.includes('assets/fonts/fredoka-latin.woff2') && list.includes('assets/fonts/lilita-one-latin.woff2'), 'Faltan las fuentes');
     assert(list.every(p => typeof p === 'string' && !p.startsWith('/') && !p.includes('..')), 'Rutas relativas y seguras');
     assert(new Set(list).size === list.length, 'Sin duplicados');
   });

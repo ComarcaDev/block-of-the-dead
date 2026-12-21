@@ -1,3 +1,22 @@
+/* Fuentes servidas desde el propio sitio (licencia SIL OFL 1.1, ver assets/fonts/OFL-*.txt).
+   Son los mismos archivos (subconjunto latino) que servía Google Fonts: no se envía la IP del jugador
+   a terceros y se ven también sin conexión desde la primera partida. Fredoka es variable: un archivo
+   para los pesos 500–700 (como antes, los textos de peso normal se ven con el 500). */
+@font-face {
+  font-family: 'Fredoka';
+  font-style: normal;
+  font-weight: 500 700;
+  font-display: swap;
+  src: url('../assets/fonts/fredoka-latin.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Lilita One';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/lilita-one-latin.woff2') format('woff2');
+}
+
 :root {
   --ink: #2b1a0e;
   --wood: #c07f43;

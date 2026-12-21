@@ -237,3 +237,5 @@ Para jugar en pantalla completa, pulsa la tecla F o el botón ⛶.
 ## Licencia
 
 Código y gráficos bajo licencia MIT; consulta el archivo `LICENSE`. Todos los dibujos son originales y se crearon para este juego.
+
+Las fuentes [Fredoka](https://github.com/hafontia/Fredoka-One) y Lilita One (de Juan Montoreano) se incluyen en `assets/fonts/` bajo la licencia SIL Open Font License 1.1 (`assets/fonts/OFL-*.txt`); no forman parte de la licencia MIT.

@@ -5,6 +5,8 @@ self.BOTD_PRECACHE = [
   'index.html',
   'manifest.webmanifest',
   'css/styles.css',
+  // Fuentes (las mismas que se precargan en index.html)
+  'assets/fonts/fredoka-latin.woff2', 'assets/fonts/lilita-one-latin.woff2',
   // Scripts (en el mismo orden que index.html)
   'js/config.js', 'js/i18n.js', 'js/storage.js', 'js/audio.js', 'js/assets.js', 'js/pieces.js',
   'js/board.js', 'js/defenses.js', 'js/zombies.js', 'js/projectiles.js', 'js/levels.js',
