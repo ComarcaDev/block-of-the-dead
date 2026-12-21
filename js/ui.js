@@ -37,10 +37,14 @@ BOTD.UI = (() => {
     $('import-file').addEventListener('change', e => {
       const f = e.target.files && e.target.files[0];
       if (!f) return;
+      e.target.value = '';
+      // Un código de guardado ocupa unos pocos KB: un archivo enorme no se lee (bloquearía la página)
+      // y, como uno que no se puede leer, muestra el aviso de archivo no válido.
+      if (f.size > 1024 * 1024) { fire('import-text', ''); return; }
       const r = new FileReader();
       r.onload = () => fire('import-text', String(r.result || ''));
+      r.onerror = () => fire('import-text', '');
       r.readAsText(f);
-      e.target.value = '';
     });
   }
 
