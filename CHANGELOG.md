@@ -2,6 +2,11 @@
 
 Todas las versiones de **Block of the Dead**. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones usan [SemVer](https://semver.org/lang/es/).
 
+## [1.5.3] - 2026-12-23
+
+### Corregido
+- **Reto diario igual para todos**: las piezas y los zombies compartían el mismo azar, así que el orden de las piezas (y los carriles de los zombies) cambiaba según lo rápido que jugara cada persona. Ahora cada uno lleva el suyo y todos reciben lo mismo ese día.
+
 ## [1.5.2] - 2026-12-21
 
 ### Cambiado
@@ -159,6 +164,7 @@ Todas las versiones de **Block of the Dead**. El formato sigue [Keep a Changelog
 - **Presentación**: estilo cartoon con dibujos SVG originales, sonido y música con Web Audio, controles táctiles y pantalla completa.
 - **Pruebas automáticas** en `tests.html`.
 
+[1.5.3]: https://github.com/ComarcaDev/block-of-the-dead/compare/v1.5.2...v1.5.3
 [1.5.2]: https://github.com/ComarcaDev/block-of-the-dead/compare/v1.5.1...v1.5.2
 [1.5.1]: https://github.com/ComarcaDev/block-of-the-dead/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/ComarcaDev/block-of-the-dead/compare/v1.4.0...v1.5.0
