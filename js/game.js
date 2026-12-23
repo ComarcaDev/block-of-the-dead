@@ -48,7 +48,10 @@ BOTD.Game = (() => {
     const mods = Object.assign({}, BOTD.Progress.NO_MODS, opts.mods || {});
     // El reto diario es igual para todos: dificultad normal y azar con semilla de la fecha
     const diffKey = level.daily ? 'normal' : (C.DIFFICULTY[opts.difficulty] ? opts.difficulty : 'normal');
+    // Las piezas llevan su propio azar: con uno compartido, su orden dependía de cuántas se hubieran puesto
+    // antes de cada zombi, y dos jugadores del mismo día recibían piezas distintas.
     const rng = level.daily ? BOTD.Levels.seeded('juego:' + level.dateKey) : Math.random;
+    const pieceRng = level.daily ? BOTD.Levels.seeded('piezas:' + level.dateKey) : Math.random;
     const allowed = level.onlyDefenses || opts.defenses || ALL_DEFENSES;
     const g = {
       levelIndex, level, hooks: hooks || {},
@@ -65,7 +68,7 @@ BOTD.Game = (() => {
       allowed: new Set(allowed),
       loadout: Object.assign({}, level.onlyDefenses
         ? BOTD.Levels.loadoutFor(opts.loadout, allowed, true) : (opts.loadout || {})),
-      rng, difficulty: diffKey, diff: C.DIFFICULTY[diffKey],
+      rng, pieceRng, difficulty: diffKey, diff: C.DIFFICULTY[diffKey],
       brainMul: C.DIFFICULTY[diffKey].brains * (level.brainMul || 1),
       hold: null, holdUsed: false,
       shopLocked: new Set(opts.shopLocked || []),
@@ -115,7 +118,7 @@ BOTD.Game = (() => {
   }
 
   function pullFromBag(g) {
-    if (!g.bag.length) g.bag = P.makeBag(g.rng);
+    if (!g.bag.length) g.bag = P.makeBag(g.pieceRng);
     return g.bag.pop();
   }
 

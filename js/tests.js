@@ -780,6 +780,19 @@
     assert(sigs.size > 1, 'Las fechas deberían dar retos distintos');
   });
 
+  test('Reto diario: piezas y zombies son los mismos se juegue rápido o lento', () => {
+    const make = () => BOTD.Game.create(BOTD.Levels.DAILY_INDEX, {}, { dateKey: '2026-11-19' });
+    // «Rápido» coloca 30 piezas antes del primer zombi; «lento» recibe zombies (gastan azar) entre pieza y pieza
+    const fast = make(), slow = make();
+    const drop = g => { g.grid = BOTD.Board.create(); BOTD.Game.hardDrop(g); return g.next; };
+    const a = [], b = [], za = [], zb = [];
+    for (let i = 0; i < 30; i++) a.push(drop(fast));
+    for (let i = 0; i < 30; i++) za.push(fast.rng());
+    for (let i = 0; i < 30; i++) { zb.push(slow.rng()); b.push(drop(slow)); }
+    assert(a.join('') === b.join(''), 'Mismas piezas: ' + a.join('') + ' / ' + b.join(''));
+    assert(za.join() === zb.join(), 'Los zombies no dependen de las piezas');
+  });
+
   test('Reto diario: se aplican las reglas especiales', () => {
     const L = BOTD.Levels;
     // Buscar fechas con cada regla
